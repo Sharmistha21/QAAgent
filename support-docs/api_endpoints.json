@@ -1,0 +1,215 @@
+{
+  "api_version": "1.0",
+  "base_url": "https://api.eshop.example.com",
+  "endpoints": [
+    {
+      "path": "/cart/add",
+      "method": "POST",
+      "description": "Add item to shopping cart",
+      "request_body": {
+        "product_id": "string (required)",
+        "quantity": "integer (required, min: 1, max: 10)"
+      },
+      "response": {
+        "success": "boolean",
+        "cart_total": "number",
+        "item_count": "integer",
+        "message": "string"
+      },
+      "example_request": {
+        "product_id": "PROD-001",
+        "quantity": 2
+      },
+      "example_response": {
+        "success": true,
+        "cart_total": 59.98,
+        "item_count": 2,
+        "message": "Item added to cart"
+      }
+    },
+    {
+      "path": "/cart/update",
+      "method": "PUT",
+      "description": "Update item quantity in cart",
+      "request_body": {
+        "product_id": "string (required)",
+        "quantity": "integer (required, min: 0, max: 10)"
+      },
+      "response": {
+        "success": "boolean",
+        "cart_total": "number",
+        "message": "string"
+      }
+    },
+    {
+      "path": "/cart/remove",
+      "method": "DELETE",
+      "description": "Remove item from cart",
+      "request_body": {
+        "product_id": "string (required)"
+      },
+      "response": {
+        "success": "boolean",
+        "cart_total": "number",
+        "item_count": "integer"
+      }
+    },
+    {
+      "path": "/discount/apply",
+      "method": "POST",
+      "description": "Apply discount code to order",
+      "request_body": {
+        "code": "string (required, uppercase)"
+      },
+      "response": {
+        "success": "boolean",
+        "discount_amount": "number",
+        "discount_percentage": "number",
+        "message": "string"
+      },
+      "valid_codes": ["SAVE15", "WELCOME10", "FREESHIP"],
+      "example_request": {
+        "code": "SAVE15"
+      },
+      "example_response_success": {
+        "success": true,
+        "discount_amount": 8.99,
+        "discount_percentage": 15,
+        "message": "Discount applied successfully"
+      },
+      "example_response_error": {
+        "success": false,
+        "discount_amount": 0,
+        "discount_percentage": 0,
+        "message": "Invalid discount code"
+      }
+    },
+    {
+      "path": "/shipping/calculate",
+      "method": "POST",
+      "description": "Calculate shipping cost",
+      "request_body": {
+        "method": "string (required, values: 'standard' or 'express')",
+        "postal_code": "string (required)"
+      },
+      "response": {
+        "success": "boolean",
+        "shipping_cost": "number",
+        "delivery_days": "string"
+      },
+      "shipping_methods": {
+        "standard": {
+          "cost": 0,
+          "delivery": "5-7 business days"
+        },
+        "express": {
+          "cost": 10,
+          "delivery": "1-2 business days"
+        }
+      }
+    },
+    {
+      "path": "/order/validate",
+      "method": "POST",
+      "description": "Validate order before submission",
+      "request_body": {
+        "customer": {
+          "name": "string (required, min: 3 chars)",
+          "email": "string (required, valid email format)",
+          "phone": "string (required, 10 digits)",
+          "address": "string (required, min: 10 chars)",
+          "city": "string (required, min: 2 chars)",
+          "postal_code": "string (required, 6 chars alphanumeric)"
+        },
+        "cart_items": "array (required, min: 1 item)",
+        "shipping_method": "string (required)",
+        "payment_method": "string (required)"
+      },
+      "response": {
+        "valid": "boolean",
+        "errors": "array of objects",
+        "message": "string"
+      },
+      "validation_rules": {
+        "email": "Must contain @ and valid domain",
+        "phone": "Must be exactly 10 numeric digits",
+        "postal_code": "Must be 6 alphanumeric characters",
+        "cart_items": "At least 1 item required",
+        "minimum_order": "Total must be at least $5.00"
+      }
+    },
+    {
+      "path": "/order/submit",
+      "method": "POST",
+      "description": "Submit final order for processing",
+      "request_body": {
+        "customer": {
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "address": "string",
+          "city": "string",
+          "postal_code": "string"
+        },
+        "cart_items": "array",
+        "shipping_method": "string",
+        "payment_method": "string",
+        "payment_details": {
+          "card_number": "string (16 digits, if credit card)",
+          "cvv": "string (3 digits, if credit card)",
+          "expiry": "string (MM/YY format, if credit card)"
+        },
+        "discount_code": "string (optional)"
+      },
+      "response": {
+        "success": "boolean",
+        "order_id": "string",
+        "total_amount": "number",
+        "confirmation_email": "string",
+        "message": "string"
+      },
+      "example_response_success": {
+        "success": true,
+        "order_id": "ORD-20241126-A1B2C3",
+        "total_amount": 69.98,
+        "confirmation_email": "customer@example.com",
+        "message": "Payment Successful! Your order has been placed."
+      },
+      "example_response_error": {
+        "success": false,
+        "order_id": null,
+        "message": "Payment processing failed. Please check your payment details."
+      }
+    },
+    {
+      "path": "/payment/process",
+      "method": "POST",
+      "description": "Process payment transaction",
+      "request_body": {
+        "amount": "number (required)",
+        "payment_method": "string (required)",
+        "payment_details": "object (required)"
+      },
+      "response": {
+        "success": "boolean",
+        "transaction_id": "string",
+        "message": "string"
+      }
+    }
+  ],
+  "error_codes": {
+    "400": "Bad Request - Invalid input data",
+    "401": "Unauthorized - Authentication required",
+    "404": "Not Found - Resource does not exist",
+    "422": "Unprocessable Entity - Validation failed",
+    "500": "Internal Server Error - Server-side error"
+  },
+  "rate_limits": {
+    "requests_per_minute": 60,
+    "burst_allowance": 10
+  },
+  "authentication": {
+    "type": "Bearer Token",
+    "header": "Authorization: Bearer YOUR_API_KEY"
+  }
+}
